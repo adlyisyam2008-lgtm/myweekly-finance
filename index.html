@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="MyWeekly Finance - pengelola keuangan mingguan pribadi">
+<link rel="manifest" href="manifest.json">
+<title>MyWeekly Finance</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#1a2540;--text:#edf2ff;--muted:#9aa8c4;--line:#293653;--accent:#8b9cff;--green:#55d6a1;--red:#ff7b86;--yellow:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(18px,calc((100vw - 920px)/2));background:linear-gradient(135deg,#172443,#10182b);border-bottom:1px solid var(--line)}
+main{max-width:920px;margin:auto;padding:18px; padding-bottom:90px}h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 8px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}.metric{font-size:21px;font-weight:750;letter-spacing:-.5px}.green{color:var(--green)}.red{color:var(--red)}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.bar{height:8px;background:#26324b;border-radius:20px;overflow:hidden;margin:8px 0 13px}.fill{height:100%;background:var(--accent);border-radius:20px}
+input,select,button{font:inherit}input,select{width:100%;background:#0d1527;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:10px;outline:none}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#0a1020;font-weight:700;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#49232c;color:#ffdce0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+nav{display:flex;gap:7px;overflow:auto;margin:0 0 14px}nav button{white-space:nowrap}nav button.active{background:var(--green)}
+section[hidden]{display:none}.pill{font-size:11px;border:1px solid var(--line);padding:3px 8px;border-radius:99px;color:var(--muted)}
+small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:620px){.cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:1/-1}.grid{grid-template-columns:1fr}.metric{font-size:19px}main{padding:14px}}
+</style>
+</head>
+<body>
+<header><div style="max-width:920px;margin:auto"><h1>MyWeekly Finance</h1><div class="sub">Keuangan mingguan • tersimpan di perangkat ini</div></div></header>
+<main>
+<nav>
+<button class="active" data-tab="overview">Ringkasan</button><button class="secondary" data-tab="transactions">Transaksi</button><button class="secondary" data-tab="budget">Anggaran</button><button class="secondary" data-tab="business">Jualan</button><button class="secondary" data-tab="history">Riwayat</button>
+</nav>
+<section id="overview">
+<div class="row"><div><h2>Ringkasan minggu ini</h2><div class="sub" id="weekLabel"></div></div><button class="secondary" id="newWeek">Mulai minggu baru</button></div>
+<div class="cards">
+<div class="card"><h3>Pemasukan</h3><div class="metric green" id="incomeMetric">Rp0</div></div>
+<div class="card"><h3>Pengeluaran</h3><div class="metric red" id="expenseMetric">Rp0</div></div>
+<div class="card"><h3>Sisa anggaran</h3><div class="metric" id="balanceMetric">Rp0</div></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>Anggaran mingguan</h2><div id="budgetSummary"></div></div>
+<div class="panel"><h2>Alokasi keuntungan jualan</h2><div id="businessSummary"></div></div>
+</div>
+<div class="panel"><h2>Tambah transaksi cepat</h2><form id="txForm" class="formgrid">
+<div><label>Jenis</label><select id="txType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></div>
+<div><label>Kategori</label><select id="txCategory"></select></div>
+<div><label>Nominal (Rp)</label><input id="txAmount" type="number" min="1" placeholder="Contoh: 15000" required></div>
+<div><label>Tanggal</label><input id="txDate" type="date" required></div>
+<div class="full"><label>Catatan (opsional)</label><input id="txNote" placeholder="Contoh: isi bensin"></div>
+<div class="full"><button type="submit" style="width:100%">Simpan transaksi</button></div>
+</form></div>
+</section>
+<section id="transactions" hidden>
+<div class="panel"><h2>Semua transaksi minggu ini</h2><div id="txList"></div></div>
+</section>
+<section id="budget" hidden>
+<div class="panel"><h2>Pengaturan anggaran mingguan</h2><div class="sub">Anggaran awal mengikuti pembagian yang sudah ditentukan. Kamu bisa mengubahnya.</div><div id="budgetEditor"></div><div class="actions"><button id="saveBudget">Simpan anggaran</button><button class="secondary" id="resetBudget">Kembalikan default</button></div></div>
+</section>
+<section id="business" hidden>
+<div class="panel"><h2>Keuntungan jualan</h2><div class="sub">Masukkan keuntungan bersih setelah modal, bukan omzet.</div>
+<label>Keuntungan bersih minggu ini (Rp)</label><input type="number" min="0" id="profitInput" value="200000">
+<div id="allocationPreview" style="margin-top:14px"></div><button id="saveProfit" style="width:100%;margin-top:12px">Simpan keuntungan</button></div>
+<div class="panel"><h2>Pembagian default</h2><div id="allocationRules"></div></div>
+</section>
+<section id="history" hidden><div class="panel"><h2>Riwayat minggu</h2><div id="historyList"></div><div class="actions"><button class="secondary" id="exportData">Ekspor data JSON</button><button class="danger" id="clearData">Hapus semua data</button></div></div></section>
+<p class="sub">Catatan: data disimpan di browser/perangkat ini. Ekspor cadangan secara berkala agar tidak hilang saat data browser dihapus.</p>
+</main>
+<script>
+const DEFAULT_BUDGET=[["Bensin",65000],["Makan",50000],["Gym",20000],["Skincare",15000],["Tabungan wajib",50000],["Jajan",30000],["Cadangan",20000]];
+const ALLOC=[["Tabungan tambahan",40],["Dana date",30],["Pengembangan usaha",20],["Uang bebas",10]];
+const KEY="myweeklyfinance_v1";
+const today=()=>new Date().toISOString().slice(0,10);
+const weekKey=(d=new Date())=>{let x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));let day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);let y=x.getUTCFullYear();let start=new Date(Date.UTC(y,0,1));let w=Math.ceil((((x-start)/86400000)+1)/7);return `${y}-W${String(w).padStart(2,"0")}`};
+const money=n=>"Rp"+Math.round(n||0).toLocaleString("id-ID");
+let state=JSON.parse(localStorage.getItem(KEY)||"null")||{budget:DEFAULT_BUDGET.map(([name,amount])=>({name,amount})),weeks:{},current:weekKey(),profit:200000};
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function current(){return state.weeks[state.current] ||= {transactions:[],profit:200000,started:new Date().toISOString()}}
+function sums(){let tx=current().transactions;return {income:tx.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0),expense:tx.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0)}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ let s=sums(), b=state.budget.reduce((a,x)=>a+x.amount,0), wk=current();
+ document.getElementById("weekLabel").textContent=state.current;
+ document.getElementById("incomeMetric").textContent=money(250000+s.income+(wk.profit||0));
+ document.getElementById("expenseMetric").textContent=money(s.expense);
+ document.getElementById("balanceMetric").textContent=money(250000+s.income-s.expense);
+ document.getElementById("budgetSummary").innerHTML=state.budget.map(x=>{let used=wk.transactions.filter(t=>t.type==="expense"&&t.category===x.name).reduce((a,t)=>a+t.amount,0);let pct=Math.min(100,used/Math.max(1,x.amount)*100);return `<div class="row"><span>${esc(x.name)}</span><b>${money(used)} <small>/ ${money(x.amount)}</small></b></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div>`}).join("");
+ document.getElementById("businessSummary").innerHTML=allocationHTML(wk.profit||0);
+ document.getElementById("txList").innerHTML=wk.transactions.length?wk.transactions.slice().reverse().map(tx=>`<div class="item row"><div><b>${esc(tx.category)}</b><div class="sub">${esc(tx.date)} ${tx.note?"• "+esc(tx.note):""}</div></div><b class="${tx.type==="income"?"green":"red"}">${tx.type==="income"?"+":"−"}${money(tx.amount)}</b></div>`).join(""):"<p class='sub'>Belum ada transaksi minggu ini.</p>";
+ document.getElementById("budgetEditor").innerHTML=state.budget.map((x,i)=>`<div class="item"><label>${esc(x.name)}</label><input type="number" min="0" data-budget="${i}" value="${x.amount}"></div>`).join("");
+ document.getElementById("profitInput").value=wk.profit||0;
+ document.getElementById("allocationPreview").innerHTML=allocationHTML(Number(wk.profit)||0);
+ document.getElementById("allocationRules").innerHTML=ALLOC.map(([n,p])=>`<div class="row item"><span>${n}</span><b>${p}%</b></div>`).join("");
+ document.getElementById("txCategory").innerHTML=[...state.budget.map(x=>x.name),"Keuntungan jualan","Lainnya"].map(x=>`<option>${esc(x)}</option>`).join("");
+ let hist=Object.entries(state.weeks).sort((a,b)=>b[0].localeCompare(a[0]));
+ document.getElementById("historyList").innerHTML=hist.length?hist.map(([k,v])=>{let e=v.transactions.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0),i=v.transactions.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0);return `<div class="item row"><div><b>${k}</b><div class="sub">${v.transactions.length} transaksi</div></div><div style="text-align:right"><b>${money(i-e)}</b><div class="sub">Pengeluaran ${money(e)}</div></div></div>`}).join(""):"<p class='sub'>Belum ada riwayat.</p>";
+}
+function allocationHTML(n){return ALLOC.map(([name,p])=>`<div class="row item"><span>${name} <small>(${p}%)</small></span><b>${money(n*p/100)}</b></div>`).join("")}
+document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>{x.classList.remove("active");x.classList.add("secondary")});btn.classList.add("active");btn.classList.remove("secondary");document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==btn.dataset.tab);render()});
+document.getElementById("txDate").value=today();
+document.getElementById("txForm").onsubmit=e=>{e.preventDefault();let amount=Number(document.getElementById("txAmount").value);if(!amount||amount<1)return;current().transactions.push({id:crypto.randomUUID(),type:document.getElementById("txType").value,category:document.getElementById("txCategory").value,amount,date:document.getElementById("txDate").value,note:document.getElementById("txNote").value});save();e.target.reset();document.getElementById("txDate").value=today();render()};
+document.getElementById("saveBudget").onclick=()=>{document.querySelectorAll("[data-budget]").forEach(el=>state.budget[Number(el.dataset.budget)].amount=Math.max(0,Number(el.value)||0));save();render()};
+document.getElementById("resetBudget").onclick=()=>{state.budget=DEFAULT_BUDGET.map(([name,amount])=>({name,amount}));save();render()};
+document.getElementById("saveProfit").onclick=()=>{current().profit=Math.max(0,Number(document.getElementById("profitInput").value)||0);save();render()};
+document.getElementById("newWeek").onclick=()=>{if(!confirm("Mulai minggu baru? Riwayat minggu ini akan tetap tersimpan."))return;let k=weekKey();if(k===state.current){let d=new Date();d.setDate(d.getDate()+7);k=weekKey(d)}state.current=k;current();save();render()};
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="myweekly-finance-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("clearData").onclick=()=>{if(confirm("Hapus seluruh transaksi dan riwayat? Tindakan ini tidak bisa dibatalkan.")){localStorage.removeItem(KEY);location.reload()}};
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+current();save();render();
+</script>
+</body></html>
